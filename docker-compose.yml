@@ -1,0 +1,28 @@
+services:
+  sana-sprint:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sana-sprint:latest
+    container_name: sana-sprint
+    restart: unless-stopped
+    ports:
+      - "8118:8000"
+    volumes:
+      # Model files live here on the host — pre-download or let the server
+      # fetch from HuggingFace on first start (requires internet in container)
+      - ./models:/models
+    environment:
+      - MODEL_PATH=/models/sana-sprint
+      - HF_HOME=/models/hf_cache
+      - NUM_INFERENCE_STEPS=2
+      - GUIDANCE_SCALE=4.5
+      # Set your HuggingFace token here if downloading gated models
+      # - HUGGING_FACE_HUB_TOKEN=hf_xxx
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
