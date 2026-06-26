@@ -79,14 +79,26 @@ First startup takes ~2 min to load the model into VRAM.
 
 ## Step 6 — Test
 
+### Health check
+
 ```bash
-# Health check
 curl http://localhost:8118/health
+```
 
-# List models
+Expected:
+```json
+{"status":"ok","device":"cuda","model":"/models/sana-sprint"}
+```
+
+### List models
+
+```bash
 curl http://localhost:8118/v1/models
+```
 
-# Generate image
+### Generate image (curl)
+
+```bash
 curl -X POST http://localhost:8118/v1/images/generations \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,19 +110,38 @@ curl -X POST http://localhost:8118/v1/images/generations \
 
 Response contains base64-encoded PNG in `data[0].b64_json`.
 
-### Decode and save the image
+### Generate image (Python client)
 
-```python
-import base64, json, requests
+`generate.py` takes a prompt, calls the API, saves a timestamped PNG.
 
-resp = requests.post("http://localhost:8118/v1/images/generations", json={
-    "prompt": "a tiny astronaut hatching from an egg on the moon",
-    "size": "1024x1024",
-})
-b64 = resp.json()["data"][0]["b64_json"]
-with open("output.png", "wb") as f:
-    f.write(base64.b64decode(b64))
+Install dependency:
+```bash
+pip install requests
 ```
+
+Basic usage:
+```bash
+python generate.py "a tiny astronaut hatching from an egg on the moon"
+# → sana_20260626_235201.png
+```
+
+All options:
+```bash
+python generate.py "portrait of a cat" \
+  --size 512x512 \
+  --steps 4 \
+  --guidance 4.5 \
+  --seed 42 \
+  --out ./output
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--size` | `1024x1024` | Output size as `WxH` |
+| `--steps` | `2` | Inference steps (1–4) |
+| `--guidance` | `4.5` | CFG guidance scale |
+| `--seed` | random | Fixed seed for reproducibility |
+| `--out` | `.` | Output directory |
 
 ## API Reference
 
