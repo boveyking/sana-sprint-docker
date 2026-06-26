@@ -1,30 +1,17 @@
-FROM nvcr.io/nvidia/cuda:12.4.1-cudnn9-devel-ubuntu22.04
+# pytorch/pytorch already ships torch 2.6.0 + CUDA 12.4 + Python 3.11 + nvcc
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
-# Python 3.11 required by triton 3.5
 RUN apt-get update && apt-get install -y \
-    software-properties-common curl git \
-    libgl1-mesa-glx libglib2.0-0 \
-    && add-apt-repository ppa:deadsnakes/ppa -y \
-    && apt-get update && apt-get install -y \
-    python3.11 python3.11-dev python3.11-distutils \
+    git libgl1-mesa-glx libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
-
-RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.11 \
-    && update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1 \
-    && update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1
 
 WORKDIR /app
 
 RUN pip install --upgrade pip "setuptools<80" wheel
-
-# PyTorch cu124 — host driver 550 supports CUDA 12.4 max
-RUN pip install \
-    torch==2.6.0 torchvision==0.21.0 \
-    --index-url https://download.pytorch.org/whl/cu124
 
 # Core ML stack
 RUN pip install \
