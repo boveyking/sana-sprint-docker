@@ -12,18 +12,21 @@ from pathlib import Path
 
 import requests
 
-API_URL = "http://localhost:8118/v1/images/generations"
+DEFAULT_URL = "http://localhost:8118/v1/images/generations"
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("prompt", help="Image generation prompt")
+    parser.add_argument("--host", default=None, help="API hostname (e.g. example.com:8118)")
     parser.add_argument("--size", default="1024x1024", help="WxH (default: 1024x1024)")
     parser.add_argument("--steps", type=int, default=2, help="Inference steps (default: 2)")
     parser.add_argument("--guidance", type=float, default=4.5, help="CFG guidance scale (default: 4.5)")
     parser.add_argument("--seed", type=int, default=None, help="Fixed seed for reproducibility")
     parser.add_argument("--out", default=".", help="Output directory (default: current dir)")
     args = parser.parse_args()
+
+    api_url = f"http://{args.host}/v1/images/generations" if args.host else DEFAULT_URL
 
     payload = {
         "prompt": args.prompt,
@@ -38,10 +41,10 @@ def main():
 
     print(f"Generating: {args.prompt!r}")
     try:
-        resp = requests.post(API_URL, json=payload, timeout=120)
+        resp = requests.post(api_url, json=payload, timeout=120)
         resp.raise_for_status()
     except requests.exceptions.ConnectionError:
-        print(f"ERROR: Cannot connect to {API_URL}. Is the server running?", file=sys.stderr)
+        print(f"ERROR: Cannot connect to {api_url}. Is the server running?", file=sys.stderr)
         sys.exit(1)
     except requests.exceptions.HTTPError as e:
         print(f"ERROR: {e}\n{resp.text}", file=sys.stderr)
